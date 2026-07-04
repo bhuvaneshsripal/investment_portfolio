@@ -160,7 +160,10 @@
         <span class="swatch" style="background:${asset.color}"></span>
         ${asset.label}
       </span>
-      <span class="legend-pct">0%</span>
+      <span class="legend-figures">
+        <span class="legend-amount">₹0</span>
+        <span class="legend-pct">0%</span>
+      </span>
     `;
     legendList.appendChild(li);
   });
@@ -248,17 +251,37 @@
 
     if (total <= 0) return;
 
+    // small angular gap between segments (Google-Fit-ring style) so
+    // adjacent round-capped slices don't visually collide with each other
+    const GAP = 0.045;
+
+    // Guarantee every non-zero category gets a minimum visible slice,
+    // so a single dominant amount (e.g. a big FD) doesn't visually
+    // swallow the rest of the donut — everyone still shows up.
+    const activeAssets = ASSETS.filter(a => investedAmount(a) > 0);
+    const MIN_FRACTION = activeAssets.length > 1 ? Math.min(0.03, 0.6 / activeAssets.length) : 0;
+    const reserved = MIN_FRACTION * activeAssets.length;
+    const remaining = Math.max(1 - reserved, 0);
+
     let start = -Math.PI / 2;
     ASSETS.forEach(asset => {
       const value = investedAmount(asset);
       if (value <= 0) return;
-      const fraction = value / total;
+      const rawFraction = value / total;
+      const fraction = MIN_FRACTION + rawFraction * remaining;
       const end = start + fraction * Math.PI * 2;
 
+      const isFullCircle = activeAssets.length === 1;
+      const width = end - start;
+      const hasRoomForGap = width > GAP * 2.2;
+
+      const drawStart = !isFullCircle && hasRoomForGap ? start + GAP / 2 : start;
+      const drawEnd = !isFullCircle && hasRoomForGap ? end - GAP / 2 : end;
+
       ctx.beginPath();
-      ctx.arc(cx, cy, (outerR + innerR) / 2, start, end);
+      ctx.arc(cx, cy, (outerR + innerR) / 2, drawStart, drawEnd);
       ctx.lineWidth = outerR - innerR;
-      ctx.lineCap = fraction > 0.995 ? "butt" : "round";
+      ctx.lineCap = isFullCircle ? "butt" : "round";
       ctx.strokeStyle = asset.color;
       ctx.stroke();
 
@@ -285,7 +308,9 @@
     ASSETS.forEach(asset => {
       const value = investedAmount(asset);
       const pct = total > 0 ? (value / total) * 100 : 0;
+      const legendAmount = document.querySelector(`#legend-${asset.key} .legend-amount`);
       const legendPct = document.querySelector(`#legend-${asset.key} .legend-pct`);
+      if (legendAmount) legendAmount.textContent = inr.format(value);
       if (legendPct) legendPct.textContent = `${pct.toFixed(1)}%`;
     });
 
@@ -374,10 +399,14 @@
   const body = document.body;
   const themeToggle = document.getElementById("themeToggle");
   const themeLabel = document.getElementById("themeLabel");
+  const settingsThemeToggle = document.getElementById("settingsThemeToggle");
+  const settingsThemeLabel = document.getElementById("settingsThemeLabel");
 
   function setTheme(theme) {
     body.setAttribute("data-theme", theme);
-    themeLabel.textContent = theme === "dark" ? "Dark" : "Light";
+    const label = theme === "dark" ? "Dark" : "Light";
+    themeLabel.textContent = label;
+    if (settingsThemeLabel) settingsThemeLabel.textContent = label;
     requestAnimationFrame(drawDonut);
   }
 
@@ -386,6 +415,13 @@
     setTheme(current === "dark" ? "light" : "dark");
   });
 
+  if (settingsThemeToggle) {
+    settingsThemeToggle.addEventListener("click", () => {
+      const current = body.getAttribute("data-theme");
+      setTheme(current === "dark" ? "light" : "dark");
+    });
+  }
+
   /* ------------------------------------------------------------
      11. SCROLL-DIRECTION REVEAL FOR INSIGHTS PANEL
      ------------------------------------------------------------ */
@@ -393,22 +429,23 @@
   const scrollHint = document.getElementById("scrollHint");
 
   let lastY = window.scrollY;
-  let ticking = false;
+  let scrollTimer;
 
-let scrollTimer;
+  window.addEventListener("scroll", () => {
+    const currentY = window.scrollY;
 
-window.addEventListener("scroll", () => {
-
-    insightsPanel.classList.remove("is-visible");
+    if (Math.abs(currentY - lastY) > 20) {
+      insightsPanel.classList.remove("is-visible");
+      scrollHint.classList.remove("hide");
+    }
 
     clearTimeout(scrollTimer);
-
     scrollTimer = setTimeout(() => {
-        insightsPanel.classList.add("is-visible");
-        scrollHint.classList.add("hide");
+      insightsPanel.classList.add("is-visible");
+      scrollHint.classList.add("hide");
+      lastY = window.scrollY;
     }, 80);
-
-}, { passive: true });
+  }, { passive: true });
 
   /* ------------------------------------------------------------
      13. SPLASH / TRAIL SCREEN — shown every time the page opens
@@ -552,6 +589,66 @@ window.addEventListener("scroll", () => {
   updateSip();
   updateLumpsum();
   updateStepUp();
+
+  /* ------------------------------------------------------------
+     14b. SETTINGS MODAL — opened from the ₹ mark, top left
+     ------------------------------------------------------------ */
+  const settingsModal = document.getElementById("settingsModal");
+  const brandMarkBtn = document.getElementById("brandMarkBtn");
+  const settingsClose = document.getElementById("settingsClose");
+  const settingsOverlay = document.getElementById("settingsOverlay");
+  const resetLedgerBtn = document.getElementById("resetLedgerBtn");
+
+  function openSettingsModal() {
+    settingsModal.hidden = false;
+  }
+  function closeSettingsModal() {
+    settingsModal.hidden = true;
+  }
+
+  brandMarkBtn.addEventListener("click", openSettingsModal);
+  settingsClose.addEventListener("click", closeSettingsModal);
+  settingsOverlay.addEventListener("click", closeSettingsModal);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !settingsModal.hidden) closeSettingsModal();
+  });
+
+  resetLedgerBtn.addEventListener("click", () => {
+    const sure = confirm("Reset every amount, rate and duration in this ledger? This can't be undone.");
+    if (!sure) return;
+
+    ASSETS.forEach(a => {
+      if (a.mode === "gold") {
+        state.gold = 0;
+        state.goldMonthly = 0;
+      } else {
+        state[a.key] = 0;
+      }
+      if (a.mode === "sip" || a.mode === "lump-growth") {
+        params[a.key] = { rate: a.defaultRate, duration: a.defaultDuration };
+      }
+    });
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (err) {
+      console.warn("Could not clear saved ledger data:", err);
+    }
+
+    // reflect the reset values back into every visible input
+    document.querySelectorAll("input[data-key]").forEach(input => {
+      input.value = "";
+    });
+    document.querySelectorAll("[data-rate-key]").forEach(input => {
+      input.value = params[input.dataset.rateKey].rate;
+    });
+    document.querySelectorAll("[data-duration-key]").forEach(input => {
+      input.value = params[input.dataset.durationKey].duration;
+    });
+
+    update();
+    closeSettingsModal();
+  });
 
   /* ------------------------------------------------------------
      15. INIT

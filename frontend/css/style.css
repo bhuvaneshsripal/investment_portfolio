@@ -81,7 +81,7 @@ html,body{
 /* ============================================================
    LAYOUT SHELL
    ============================================================ */
-.topbar, .layout,  .foot{
+.topbar, .layout, .insights, .foot{
   position:relative;
   z-index:1;
 }
@@ -105,7 +105,11 @@ html,body{
   font-family: var(--font-display);
   font-weight:700;
   font-size:1.3rem;
+  border:none;
+  cursor:pointer;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
 }
+.brand-mark:hover{ transform: translateY(-1px); opacity:0.92; }
 
 .brand-text{ display:flex; flex-direction:column; line-height:1.2; }
 .brand-title{ font-family: var(--font-display); font-weight:700; font-size:1.05rem; letter-spacing:-0.01em; }
@@ -393,27 +397,25 @@ body[data-theme="light"] .toggle-thumb{ transform: translateX(18px); }
   font-size:0.85rem;
 }
 .legend-name{ display:flex; align-items:center; gap:8px; }
-.legend-pct{ font-family: var(--font-mono); color: var(--accent); font-weight:600; }
+.legend-figures{ display:flex; align-items:baseline; gap:8px; }
+.legend-amount{ font-family: var(--font-mono); font-size:0.78rem; color: var(--text-dim); }
+.legend-pct{ font-family: var(--font-mono); color: var(--accent); font-weight:600; min-width:44px; text-align:right; }
 
 /* ============================================================
    SCROLL-REVEAL INSIGHTS PANEL
    ============================================================ */
 .insights{
-    opacity:0;
-    transform:translateY(80px);
-    transition:all .8s ease;
+  max-width:1180px;
+  margin: 0 auto;
+  padding: 0 clamp(24px,4vw,48px) 32px;
+  opacity:0;
+  transform:translateY(80px);
+  transition:all .8s ease;
 }
-
 .insights.is-visible{
-    opacity:1;
-    transform:translateY(0);
+  opacity:1;
+  transform:translateY(0);
 }
-
-.insights.is-visible{
-    opacity:1;
-    transform:translateY(0);
-}
-
 .insights-inner{
   overflow:hidden;
   min-height:0;
@@ -478,16 +480,25 @@ body[data-theme="light"] .toggle-thumb{ transform: translateX(18px); }
 .foot-credit{ color: var(--text); font-size:0.78rem; margin-top:6px; }
 .foot-credit strong{ color: var(--accent); font-family: var(--font-display); }
 .foot-link{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
   color: var(--accent);
-  font-family: var(--font-mono);
-  font-size:0.72rem;
   text-decoration:none;
-  border-bottom:1px dashed var(--border-strong);
+  border:1px solid var(--border-strong);
+  border-radius:999px;
+  padding: 7px 16px 7px 12px;
   align-self:center;
-  padding-bottom:1px;
-  transition: opacity var(--transition-fast);
+  transition: background var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
 }
-.foot-link:hover{ opacity:0.7; }
+.foot-link:hover{ transform: translateY(-1px); opacity:0.9; }
+.foot-link-icon{ flex-shrink:0; color: var(--accent); }
+.contact-btn{
+  font-family: var(--font-mono);
+  font-size:0.75rem;
+  font-weight:600;
+  color: var(--text);
+}
 
 /* ============================================================
    SPLASH / TRAIL SCREEN
@@ -723,6 +734,49 @@ body[data-theme="light"] .calc-overlay{ background: rgba(23,20,12,0.35); }
 .calc-result-card.span-2 .calc-result-value{ color: var(--text); }
 
 /* ============================================================
+   SETTINGS MODAL ROWS
+   ============================================================ */
+#settingsModal .calc-panel h2{
+  font-family: var(--font-display);
+  font-weight:600;
+  font-size:1.35rem;
+  margin: 6px 0 20px;
+}
+.settings-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  background: var(--bg-elev-2);
+  border:1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom:12px;
+}
+.settings-row-text{ display:flex; flex-direction:column; gap:2px; }
+.settings-row-title{ font-family: var(--font-display); font-weight:600; font-size:0.92rem; }
+.settings-row-desc{ font-size:0.76rem; color: var(--text-dim); }
+.settings-danger-btn{
+  background: transparent;
+  border:1px solid #EA4335;
+  color:#EA4335;
+  border-radius:999px;
+  padding:7px 16px;
+  font-family: var(--font-mono);
+  font-size:0.78rem;
+  cursor:pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  flex-shrink:0;
+}
+.settings-danger-btn:hover{ background:#EA4335; color:#fff; }
+.settings-footnote{
+  font-size:0.75rem;
+  color: var(--text-dim);
+  margin: 4px 0 0;
+  line-height:1.5;
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 900px){
@@ -731,12 +785,33 @@ body[data-theme="light"] .calc-overlay{ background: rgba(23,20,12,0.35); }
 }
 
 @media (max-width: 560px){
-  .entry-grid{ grid-template-columns: 1fr; }
+  .entry-grid{ grid-template-columns: 1fr; gap:8px; }
   .insights-grid{ grid-template-columns: 1fr; }
   .topbar{ padding: 16px; }
   .layout{ padding: 16px; gap:18px; }
   .donut-wrap{ width:220px; height:220px; }
   .brand-sub{ display:none; }
-  .gold-fields{ flex-direction:column; }
   .growth-extra{ flex-direction:column; }
+
+  /* collapse each simple/growth row's label+input onto a single line */
+  .entry-row{ padding: 8px 10px; }
+  .entry-row > .entry-fields{
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .entry-label{
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:46%;
+    flex-shrink:0;
+  }
+  .entry-sub-label{ display:none; }
+  .entry-input-row{ justify-content:flex-end; flex:1; min-width:0; }
+  .entry-row input{ text-align:right; font-size:0.88rem; }
+
+  .gold-fields{ flex-direction:row; flex-wrap:wrap; }
+  .gold-fields .entry-fields{ flex-direction:row; align-items:center; justify-content:space-between; width:100%; }
 }

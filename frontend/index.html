@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230A0A0B'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23F4C430' stroke-width='9'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2334A853' stroke-width='9' stroke-dasharray='46 92' stroke-dashoffset='-46'/%3E%3Ctext x='32' y='39' font-family='Georgia,serif' font-size='24' font-weight='700' fill='%23F5F5F0' text-anchor='middle'%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
 </head>
 <body data-theme="light">
 
@@ -125,9 +126,42 @@
     </div>
   </div>
 
+  <!-- ============================================================
+       SETTINGS MODAL — opened from the ₹ mark, top left
+       ============================================================ -->
+  <div class="calc-modal" id="settingsModal" hidden>
+    <div class="calc-overlay" id="settingsOverlay"></div>
+    <div class="calc-panel">
+      <button class="calc-close" id="settingsClose" aria-label="Close settings">✕</button>
+      <span class="eyebrow">Settings</span>
+      <h2>Ledger settings</h2>
+
+      <div class="settings-row">
+        <div class="settings-row-text">
+          <span class="settings-row-title">Theme</span>
+          <span class="settings-row-desc">Switch between light and dark</span>
+        </div>
+        <button id="settingsThemeToggle" class="theme-toggle" aria-label="Toggle theme" title="Switch theme">
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="theme-label" id="settingsThemeLabel">Light</span>
+        </button>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-row-text">
+          <span class="settings-row-title">Reset all entries</span>
+          <span class="settings-row-desc">Clears every amount, rate and duration you've typed</span>
+        </div>
+        <button id="resetLedgerBtn" class="settings-danger-btn" type="button">Reset</button>
+      </div>
+
+      <p class="settings-footnote">Your entries are saved only on this device (browser local storage) — nothing is sent anywhere.</p>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark">₹</span>
+      <button class="brand-mark" id="brandMarkBtn" type="button" aria-label="Open settings" title="Settings">₹</button>
       <div class="brand-text">
         <span class="brand-title">Allocation Ledger</span>
         <span class="brand-sub">Personal portfolio worksheet</span>
@@ -154,9 +188,7 @@
     <!-- LEFT: Entry ledger -->
     <section class="ledger-panel">
       <div class="panel-heading">
-        <span class="eyebrow">01 — Enter holdings</span>
-        <h1>Where is your money sitting?</h1>
-        <p class="sub">Amounts in rupees. Equity, RD and FD also take a rate &amp; duration so the projection is realistic.</p>
+        <span class="eyebrow">Holdings</span>
       </div>
 
       <div class="entry-grid" id="entryGrid">
@@ -178,7 +210,7 @@
     <!-- RIGHT: Allocation -->
     <section class="allocation-panel">
       <div class="panel-heading">
-        <span class="eyebrow">02 — Allocation</span>
+        <span class="eyebrow">Allocation</span>
         <h2>How it breaks down</h2>
       </div>
 
@@ -198,7 +230,7 @@
   <!-- Scroll-revealed insights strip -->
   <section class="insights" id="insightsPanel">
     <div class="insights-inner">
-      <span class="eyebrow">03 — Reading the ledger</span>
+      <span class="eyebrow">Insights</span>
       <div class="insights-grid" id="insightsGrid">
         <!-- filled by JS -->
       </div>
@@ -212,7 +244,12 @@
   <footer class="foot">
     <span>Figures stay on this device — nothing is sent anywhere.</span>
     <span class="foot-credit">Designed by <strong>Bhuvanesh</strong></span>
-    <a class="foot-link" href="https://www.linkedin.com/in/bhuvaneshs07" target="_blank" rel="noopener noreferrer">www.linkedin.com/in/bhuvaneshs07</a>
+    <a class="foot-link" href="https://www.linkedin.com/in/bhuvaneshs07" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Bhuvanesh" title="LinkedIn">
+      <svg class="foot-link-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/>
+      </svg>
+      <span class="contact-btn">Contact us</span>
+    </a>
   </footer>
 
   <script src="js/script.js"></script>
