@@ -395,29 +395,20 @@
   let lastY = window.scrollY;
   let ticking = false;
 
-  function onScroll() {
-    const currentY = window.scrollY;
-    const goingUp = currentY < lastY - 4;
-    const goingDown = currentY > lastY + 4;
+let scrollTimer;
 
-    if (goingUp) {
-      insightsPanel.classList.add("is-visible");
-      scrollHint.classList.add("hide");
-    } else if (goingDown) {
-      insightsPanel.classList.remove("is-visible");
-      scrollHint.classList.remove("hide");
-    }
+window.addEventListener("scroll", () => {
 
-    lastY = currentY;
-    ticking = false;
-  }
+    insightsPanel.classList.remove("is-visible");
 
-  window.addEventListener("scroll", () => {
-    if (!ticking) {
-      requestAnimationFrame(onScroll);
-      ticking = true;
-    }
-  }, { passive: true });
+    clearTimeout(scrollTimer);
+
+    scrollTimer = setTimeout(() => {
+        insightsPanel.classList.add("is-visible");
+        scrollHint.classList.add("hide");
+    }, 80);
+
+}, { passive: true });
 
   /* ------------------------------------------------------------
      13. SPLASH / TRAIL SCREEN — shown every time the page opens

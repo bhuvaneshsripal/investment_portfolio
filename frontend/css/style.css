@@ -81,7 +81,7 @@ html,body{
 /* ============================================================
    LAYOUT SHELL
    ============================================================ */
-.topbar, .layout, .insights, .foot{
+.topbar, .layout,  .foot{
   position:relative;
   z-index:1;
 }
@@ -399,22 +399,24 @@ body[data-theme="light"] .toggle-thumb{ transform: translateX(18px); }
    SCROLL-REVEAL INSIGHTS PANEL
    ============================================================ */
 .insights{
-  max-width:1180px;
-  margin: 0 auto;
-  padding: 0 clamp(24px,4vw,48px);
-  overflow:hidden;
-  max-height:0;
-  opacity:0;
-  transform: translateY(-8px);
-  transition: max-height var(--transition-med), opacity var(--transition-med), transform var(--transition-med), padding var(--transition-med);
+    opacity:0;
+    transform:translateY(80px);
+    transition:all .8s ease;
 }
+
 .insights.is-visible{
-  max-height:600px;
-  opacity:1;
-  transform: translateY(0);
-  padding: 0 clamp(24px,4vw,48px) 32px;
+    opacity:1;
+    transform:translateY(0);
 }
+
+.insights.is-visible{
+    opacity:1;
+    transform:translateY(0);
+}
+
 .insights-inner{
+  overflow:hidden;
+  min-height:0;
   background: var(--bg-elev);
   border:1px solid var(--border);
   border-radius: var(--radius-lg);
