@@ -1,0 +1,32 @@
+# ==========================================================
+# Backend & database — added here for later, but hidden for now.
+# Remove the two lines below once you're ready to commit real
+# Django/database code, and add the more specific rules under
+# "Django specifics" instead so secrets still stay out.
+# ==========================================================
+backend/
+database/
+
+# ==========================================================
+# Django specifics (use these INSTEAD of the blanket rules above
+# once backend/ and database/ have real code you want in git)
+# ==========================================================
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+.env
+.env.*
+venv/
+env/
+*.egg-info/
+staticfiles/
+media/
+
+# ==========================================================
+# OS / editor junk
+# ==========================================================
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
